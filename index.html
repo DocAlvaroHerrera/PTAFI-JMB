@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0f1a">
+<title>Registro PTAFI · JMB</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0f0f1a; --surface:#1a1a2e; --surface2:#22223b;
+    --accent:#e63946; --accent2:#f4a261; --green:#2ec4b6;
+    --text:#f1f1f0; --text2:#9999b3; --border:#2d2d4a; --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px;}
+
+  /* HEADER */
+  .header{background:linear-gradient(135deg,var(--surface) 0%,#16213e 100%);border-bottom:1px solid var(--border);padding:16px 20px 12px;position:sticky;top:0;z-index:100;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;}
+  .date-badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--text2);font-family:'Space Mono',monospace;}
+  .header-title{font-size:18px;font-weight:600;margin-top:6px;}
+
+  /* TABS */
+  .tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex-shrink:0;padding:12px 18px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+  /* MAIN */
+  .main{padding:20px;max-width:640px;margin:0 auto;}
+  .section{display:none;}
+  .section.active{display:block;}
+
+  /* CARD */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;}
+  .card-title{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent2);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+
+  /* FORMS */
+  label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500;}
+  input[type="date"],input[type="text"],input[type="time"],textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 14px;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+  textarea{resize:vertical;min-height:70px;}
+  .form-group{margin-bottom:16px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+
+  /* DOCENTE SEARCH */
+  .search-wrap{position:relative;}
+  .search-wrap input{padding-left:36px;}
+  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:14px;pointer-events:none;}
+  .docente-list{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface2);border:1px solid var(--accent);border-radius:8px;z-index:200;max-height:220px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+  .docente-item{padding:10px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);transition:background .15s;}
+  .docente-item:last-child{border-bottom:none;}
+  .docente-item:hover{background:var(--border);}
+  .docente-item .cedula{font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;}
+  .docente-selected{background:rgba(230,57,70,.12);border:1px solid rgba(230,57,70,.3);border-radius:8px;padding:10px 14px;margin-bottom:16px;display:none;}
+  .docente-selected.show{display:flex;align-items:center;justify-content:space-between;}
+  .docente-selected .name{font-weight:600;font-size:14px;}
+  .docente-selected .meta{font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;margin-top:2px;}
+  .clear-btn{background:none;border:none;color:var(--text2);cursor:pointer;font-size:18px;padding:0 4px;}
+
+  /* ACTIVIDADES */
+  .act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  @media(min-width:480px){.act-grid{grid-template-columns:1fr 1fr 1fr;}}
+  .act-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:8px;font-size:13px;}
+  .act-item.selected{background:rgba(46,196,182,.12);border-color:var(--green);color:var(--green);}
+  .col-badge{font-family:'Space Mono',monospace;font-size:10px;background:var(--border);border-radius:4px;padding:2px 5px;color:var(--text2);flex-shrink:0;}
+  .act-item.selected .col-badge{background:rgba(46,196,182,.2);color:var(--green);}
+
+  /* SEMANA */
+  .semana-badge{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px;color:var(--text2);display:inline-block;margin-bottom:16px;font-family:'Space Mono',monospace;}
+  .semana-badge span{color:var(--accent2);}
+
+  /* BUTTONS */
+  .btn{border:none;border-radius:8px;padding:12px 20px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px;}
+  .btn-primary{background:var(--accent);color:white;width:100%;justify-content:center;font-size:15px;padding:14px;}
+  .btn-primary:hover{background:#c1121f;transform:translateY(-1px);}
+  .btn-secondary{background:var(--surface2);border:1px solid var(--border);color:var(--text2);}
+  .btn-green{background:rgba(46,196,182,.15);color:var(--green);border:1px solid rgba(46,196,182,.3);width:100%;justify-content:center;}
+  .btn-danger{background:rgba(230,57,70,.15);color:var(--accent);border:1px solid rgba(230,57,70,.3);}
+
+  /* ASISTENCIA FORM */
+  .asistencia-header{background:white;color:#000;border-radius:var(--radius);padding:18px;margin-bottom:16px;font-size:13px;}
+  .asis-logo-row{display:flex;align-items:center;gap:12px;border:2px solid #000;margin-bottom:8px;}
+  .asis-logo-cell{padding:10px 16px;border-right:2px solid #000;font-weight:700;font-size:12px;text-align:center;}
+  .asis-title-cell{flex:1;text-align:center;font-size:15px;font-weight:700;letter-spacing:.5px;}
+  .asis-codigo{font-size:10px;line-height:1.5;padding:6px 10px;border-left:2px solid #000;}
+  .asis-meta{border:1px solid #aaa;padding:10px 14px;border-radius:6px;font-size:12px;line-height:2;}
+  .asis-meta strong{color:#333;}
+
+  /* FIRMA CANVAS */
+  .firma-wrap{position:relative;margin-top:8px;}
+  .firma-canvas{border:1.5px solid var(--border);border-radius:8px;background:#fff;touch-action:none;display:block;width:100%;cursor:crosshair;}
+  .firma-label{position:absolute;top:6px;left:10px;font-size:10px;color:#aaa;pointer-events:none;font-family:'Space Mono',monospace;}
+  .firma-clear{position:absolute;top:6px;right:8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--text2);cursor:pointer;}
+
+  /* ASISTENTES TABLE */
+  .asis-table{width:100%;border-collapse:collapse;font-size:12px;color:var(--text);}
+  .asis-table th{background:var(--surface2);padding:8px 10px;text-align:left;font-size:10px;color:var(--accent2);font-family:'Space Mono',monospace;letter-spacing:1px;border-bottom:1px solid var(--border);}
+  .asis-table td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .asis-table tr:last-child td{border-bottom:none;}
+  .firma-thumb{max-height:28px;max-width:80px;border-radius:3px;}
+  .no-badge{background:var(--surface2);border-radius:4px;padding:2px 6px;font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);}
+
+  /* REGISTRO ITEMS */
+  .registro-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;position:relative;overflow:hidden;}
+  .registro-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green);}
+  .reg-fecha{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);margin-bottom:4px;}
+  .reg-docente{font-weight:600;font-size:14px;margin-bottom:4px;}
+  .reg-actividades{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
+  .reg-tag{background:var(--surface2);border-radius:4px;padding:2px 7px;font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;}
+  .reg-obs{font-size:12px;color:var(--text2);font-style:italic;}
+  .reg-actions{display:flex;gap:8px;margin-top:10px;}
+  .reg-actions button{font-size:12px;padding:6px 12px;border-radius:6px;}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;}
+  .stat-num{font-family:'Space Mono',monospace;font-size:28px;color:var(--accent);font-weight:700;}
+  .stat-label{font-size:12px;color:var(--text2);margin-top:4px;}
+
+  /* EXPORT */
+  .export-block{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+  .export-block h3{font-size:14px;font-weight:600;margin-bottom:4px;}
+  .export-block p{font-size:12px;color:var(--text2);margin-bottom:10px;}
+
+  /* LISTAS ASISTENCIA */
+  .lista-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;position:relative;overflow:hidden;}
+  .lista-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2);}
+  .lista-title{font-weight:600;font-size:14px;margin-bottom:4px;}
+  .lista-meta{font-size:12px;color:var(--text2);font-family:'Space Mono',monospace;}
+  .lista-count{background:rgba(244,162,97,.15);color:var(--accent2);border-radius:4px;padding:2px 7px;font-size:11px;font-family:'Space Mono',monospace;display:inline-block;margin-top:6px;}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);width:100%;max-width:420px;max-height:90vh;overflow-y:auto;}
+  .modal-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-title{font-weight:600;font-size:15px;}
+  .modal-close{background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer;padding:0 4px;}
+  .modal-body{padding:18px;}
+
+  /* ASISTENTE FORM */
+  .asis-form-docente{background:rgba(46,196,182,.08);border:1px solid rgba(46,196,182,.2);border-radius:8px;padding:12px;margin-bottom:16px;display:none;}
+  .asis-form-docente.show{display:block;}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#0f0f1a;border-radius:20px;padding:10px 20px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.error{background:var(--accent);color:white;}
+
+  /* EMPTY */
+  .empty{text-align:center;padding:48px 20px;color:var(--text2);}
+  .empty-icon{font-size:40px;margin-bottom:12px;}
+
+  /* NAV */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:8px 0;z-index:100;}
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;color:var(--text2);font-size:10px;font-weight:500;transition:color .2s;}
+  .nav-item .icon{font-size:20px;}
+  .nav-item.active{color:var(--accent);}
+  .divider{height:1px;background:var(--border);margin:16px 0;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">PTAFI 3.0 · JMB</div>
+    <div class="date-badge" id="fechaHoy"></div>
+  </div>
+  <div class="header-title">Registro de Acompañamiento</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showSection('registrar',this)">✏️ Registrar</div>
+  <div class="tab" onclick="showSection('asistencia',this)">📝 Asistencia</div>
+  <div class="tab" onclick="showSection('actividades',this)">📋 Historial</div>
+  <div class="tab" onclick="showSection('exportar',this)">⬇ Exportar</div>
+</div>
+
+<div class="main">
+
+<!-- ===== REGISTRAR ===== -->
+<div class="section active" id="sec-registrar">
+  <div class="card">
+    <div class="card-title">📅 Fecha</div>
+    <div class="form-group"><input type="date" id="inputFecha"></div>
+    <div class="semana-badge" id="semanaLabel">Semana: —</div>
+  </div>
+  <div class="card">
+    <div class="card-title">👤 Docente acompañado</div>
+    <div id="docenteSelected" class="docente-selected">
+      <div><div class="name" id="selNombre"></div><div class="meta" id="selMeta"></div></div>
+      <button class="clear-btn" onclick="clearDocente()">×</button>
+    </div>
+    <div class="search-wrap" id="searchWrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchDocente" placeholder="Buscar por nombre o cédula…" oninput="filterDocentes()" autocomplete="off">
+      <div class="docente-list" id="docenteList" style="display:none"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">✅ Tipo de actividad</div>
+    <div class="act-grid" id="actGrid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📝 Observaciones</div>
+    <textarea id="inputObs" placeholder="Descripción breve, acuerdos, compromisos…"></textarea>
+  </div>
+  <button class="btn btn-primary" onclick="guardarRegistro()">Guardar registro</button>
+</div>
+
+<!-- ===== ASISTENCIA ===== -->
+<div class="section" id="sec-asistencia">
+
+  <div class="card">
+    <div class="card-title">📋 Listas de asistencia guardadas</div>
+    <button class="btn btn-green" style="margin-bottom:14px;" onclick="abrirNuevaLista()">＋ Nueva lista de asistencia</button>
+    <div id="listasContainer"></div>
+  </div>
+
+</div>
+
+<!-- ===== HISTORIAL ===== -->
+<div class="section" id="sec-actividades">
+  <div class="card" style="margin-bottom:0;border-bottom:none;border-radius:12px 12px 0 0;">
+    <div class="card-title">🗂 Registros guardados</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <input type="date" id="filtroDesde" style="flex:1;">
+      <input type="date" id="filtroHasta" style="flex:1;">
+      <button class="btn btn-secondary" onclick="renderRegistros()" style="padding:10px 14px;font-size:13px;">OK</button>
+    </div>
+  </div>
+  <div id="registrosList"></div>
+</div>
+
+<!-- ===== EXPORTAR ===== -->
+<div class="section" id="sec-exportar">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Registros</div></div>
+    <div class="stat-card"><div class="stat-num" id="statDocentes">0</div><div class="stat-label">Docentes</div></div>
+  </div>
+  <div class="export-block">
+    <h3>📄 Registro Diario (TXT)</h3>
+    <p>Formato para Drive: FECHA | DOCENTE | DESCRIPCIÓN | COLUMNAS</p>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input type="date" id="expDesde" style="flex:1;"><input type="date" id="expHasta" style="flex:1;">
+    </div>
+    <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="exportarTXT()">⬇ Descargar TXT</button>
+  </div>
+  <div class="export-block">
+    <h3>📊 Anexo 1 (CSV)</h3>
+    <p>Agrupado por docente/semana con OR de columnas A–AG.</p>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input type="date" id="anexoDesde" style="flex:1;"><input type="date" id="anexoHasta" style="flex:1;">
+    </div>
+    <button class="btn btn-primary" onclick="exportarAnexo1CSV()">⬇ Generar Anexo 1 CSV</button>
+  </div>
+  <div class="export-block">
+    <h3>🖨 Lista de Asistencia (HTML imprimible)</h3>
+    <p>Genera el formato TH-FT-17 listo para imprimir con firmas incluidas.</p>
+    <div id="exportListaSelect" style="margin-bottom:10px;"></div>
+    <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="imprimirLista()">🖨 Abrir para imprimir</button>
+  </div>
+  <div class="divider"></div>
+  <div class="export-block">
+    <h3 style="color:var(--text2);">⚙ Datos</h3>
+    <p>Backup y restauración de todos los registros.</p>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary" style="flex:1;justify-content:center;font-size:12px;" onclick="exportarJSON()">Backup JSON</button>
+      <label class="btn btn-secondary" style="flex:1;justify-content:center;font-size:12px;cursor:pointer;">Restaurar JSON<input type="file" accept=".json" style="display:none" onchange="importarJSON(event)"></label>
+    </div>
+    <button class="btn btn-danger" style="width:100%;justify-content:center;margin-top:8px;font-size:12px;" onclick="confirmarBorrar()">Borrar todos los registros</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ===== MODAL LISTA ASISTENCIA ===== -->
+<div class="modal-overlay" id="modalLista">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitulo">Nueva lista de asistencia</div>
+      <button class="modal-close" onclick="cerrarModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL VER LISTA ===== -->
+<div class="modal-overlay" id="modalVerLista">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <div class="modal-title">Lista de asistencia</div>
+      <button class="modal-close" onclick="document.getElementById('modalVerLista').classList.remove('open')">×</button>
+    </div>
+    <div class="modal-body" id="modalVerBody"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-registrar" onclick="showSection('registrar',null,true)"><span class="icon">✏️</span>Registrar</div>
+  <div class="nav-item" id="nav-asistencia" onclick="showSection('asistencia',null,true)"><span class="icon">📝</span>Asistencia</div>
+  <div class="nav-item" id="nav-actividades" onclick="showSection('actividades',null,true)"><span class="icon">📋</span>Historial</div>
+  <div class="nav-item" id="nav-exportar" onclick="showSection('exportar',null,true)"><span class="icon">⬇</span>Exportar</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== CONSTANTES =====================
+const DANE = '105001000132';
+const IE = 'Institución Educativa José María Bernal';
+const TUTOR = 'Alvaro Ernesto Herrera Castillo';
+const DOMINIO_CORREO = '@josemariabernal.edu.co';
+
+const DOCENTES = [
+  {nombre:'HERRERA CASTILLO VICTOR RICARDO',cedula:'79797340',genero:'Masculino',jornada:'Mañana y tarde',cargo:'DIRECTIVO DOCENTE',grado:'N/A',nivel:'N/A',clave:'DD'},
+  {nombre:'OSPINA BARRIENTOS DAISSY BIBIANA',cedula:'43258606',genero:'Femenino',jornada:'Mañana y tarde',cargo:'DIRECTIVO DOCENTE',grado:'N/A',nivel:'N/A',clave:'DD'},
+  {nombre:'GRANADA LOPEZ LIDA MARINELA',cedula:'43864786',genero:'Femenino',jornada:'Tarde',cargo:'DOCENTE',grado:'TRANSICIÓN',nivel:'PREESCOLAR',clave:'0A'},
+  {nombre:'MOLINA CANO LEIDY JOHANA',cedula:'1017137028',genero:'Femenino',jornada:'Mañana',cargo:'DOCENTE',grado:'TRANSICIÓN',nivel:'PREESCOLAR',clave:'0B'},
+  {nombre:'RUIZ VIANA LUZ ELENA',cedula:'32558951',genero:'Femenino',jornada:'Tarde',cargo:'DOCENTE',grado:'PRIMERO',nivel:'BÁSICA PRIMARIA',clave:'1A'},
+  {nombre:'ALZATE PINEDA MONICA MARIA',cedula:'42895326',genero:'Femenino',jornada:'Tarde',cargo:'DOCENTE',grado:'PRIMERO',nivel:'BÁSICA PRIMARIA',clave:'1B'},
+  {nombre:'ARANGO BARRERA DIRLEY YILENA',cedula:'43561211',genero:'Femenino',jornada:'Tarde',cargo:'DOCENTE',grado:'SEGUNDO',nivel:'BÁSICA PRIMARIA',clave:'2A'},
+  {nombre:'GOMEZ ORJUELA IVETH SORAYA',cedula:'43552510',genero:'Femenino',jornada:'Tarde',cargo:'DOCENTE',grado:'SEGUNDO',nivel:'BÁSICA PRIMARIA',clave:'2B'},
+  {nombre:'TORO FLOREZ DIANA MARCELA',cedula:'43630461',genero:'Femenino',jornada:'Tarde',cargo:'DOCENTE',grado:'TERCERO',nivel:'BÁSICA PRIMARIA',clave:'3A'},
+  {nombre:'CHAMORRO FLOREZ DANIEL',cedula:'1061778189',genero:'Masculino',jornada:'Tarde',cargo:'DOCENTE',grado:'TERCERO',nivel:'BÁSICA PRIMARIA',clave:'3B'},
+  {nombre:'URIBE MARIN OLGA LUCIA',cedula:'43088131',genero:'Femenino',jornada:'Tarde',cargo:'DOCENTE',grado:'CUARTO',nivel:'BÁSICA PRIMARIA',clave:'4A'},
+  {nombre:'ARROYAVE ALVAREZ LUISA ELENA',cedula:'22005696',genero:'Femenino',jornada:'Tarde',cargo:'DOCENTE',grado:'CUARTO',nivel:'BÁSICA PRIMARIA',clave:'4B'},
+  {nombre:'MIRA PEREZ CARMEN TERESA',cedula:'21632544',genero:'Femenino',jornada:'Mañana',cargo:'DOCENTE',grado:'QUINTO',nivel:'BÁSICA PRIMARIA',clave:'5A'},
+  {nombre:'ECHEVERRI CHALARCA LINA MARIA',cedula:'43999123',genero:'Femenino',jornada:'Mañana',cargo:'DOCENTE',grado:'QUINTO',nivel:'BÁSICA PRIMARIA',clave:'5B'},
+  {nombre:'PEREZ POSADA DIANA CECILIA',cedula:'32110805',genero:'Femenino',jornada:'Mañana',cargo:'DOCENTE',grado:'SEXTO',nivel:'BÁSICA SECUNDARIA',clave:'6A'},
+  {nombre:'CASTRO MAYA LUIS ALBERTO',cedula:'71723561',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'SEXTO',nivel:'BÁSICA SECUNDARIA',clave:'6B'},
+  {nombre:'ARISTIZABAL GOMEZ SORA AIDE',cedula:'43712389',genero:'Femenino',jornada:'Mañana',cargo:'DOCENTE',grado:'SEXTO',nivel:'BÁSICA SECUNDARIA',clave:'6C'},
+  {nombre:'ESCOBAR URIBE CESAR AUGUSTO',cedula:'8070569',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'SÉPTIMO',nivel:'BÁSICA SECUNDARIA',clave:'7A'},
+  {nombre:'TERNERA SOSA DARVI DAMISTON',cedula:'85473216',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'SEPTIMO',nivel:'BÁSICA SECUNDARIA',clave:'7B'},
+  {nombre:'VALENCIA MADRID FABIO ANTONIO',cedula:'10124750',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'SÉPTIMO',nivel:'BÁSICA SECUNDARIA',clave:'7C'},
+  {nombre:'VELEZ RAMIREZ JAIME AUGUSTO',cedula:'71772558',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'OCTAVO',nivel:'BÁSICA SECUNDARIA',clave:'8A'},
+  {nombre:'VELASQUEZ MEJIA CARLOS ALBERTO',cedula:'71394631',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'OCTAVO',nivel:'BÁSICA SECUNDARIA',clave:'8B'},
+  {nombre:'CORREA TOBON HARVEY ANTONIO',cedula:'98521800',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'OCTAVO',nivel:'BÁSICA SECUNDARIA',clave:'8C'},
+  {nombre:'GIRALDO LOPEZ MARIANA YOHELY',cedula:'43185740',genero:'Femenino',jornada:'Mañana',cargo:'DOCENTE',grado:'NOVENO',nivel:'BÁSICA SECUNDARIA',clave:'9A'},
+  {nombre:'OSORIO ALVAREZ MARGARITA MARIA',cedula:'32225518',genero:'Femenino',jornada:'Mañana',cargo:'DOCENTE',grado:'NOVENO',nivel:'BÁSICA SECUNDARIA',clave:'9B'},
+  {nombre:'MORENO OROZCO JUAN CARLOS',cedula:'75100734',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'DÉCIMO',nivel:'MEDIA',clave:'10A'},
+  {nombre:'MACHUCA MARTINEZ JOSUE',cedula:'88144665',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'DÉCIMO',nivel:'MEDIA',clave:'10B'},
+  {nombre:'GOMEZ VALENCIA JUAN CARLOS',cedula:'98526224',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'DÉCIMO',nivel:'MEDIA',clave:'10C'},
+  {nombre:'RODRIGUEZ ARANGO ALEJANDRA MARIA',cedula:'42694718',genero:'Femenino',jornada:'Mañana',cargo:'DOCENTE',grado:'UNDÉCIMO',nivel:'MEDIA',clave:'11A'},
+  {nombre:'POSADA VELEZ MARIA CRISTINA',cedula:'42885082',genero:'Femenino',jornada:'Mañana',cargo:'DOCENTE',grado:'UNDÉCIMO',nivel:'MEDIA',clave:'11B'},
+  {nombre:'JIMENEZ DIEGO FERNANDO',cedula:'1078638411',genero:'Masculino',jornada:'Mañana',cargo:'DOCENTE',grado:'UNDÉCIMO',nivel:'MEDIA',clave:'MT'},
+];
+
+const ACTIVIDADES = [
+  {col:'K',label:'Planeación / Revisión curricular'},
+  {col:'L',label:'Conversación con directivos'},
+  {col:'M',label:'Reunión / Jornada pedagógica'},
+  {col:'N',label:'Reunión equipo dinamizador'},
+  {col:'O',label:'CDA'},
+  {col:'P',label:'Coenseñanza'},
+  {col:'Q',label:'Retroalimentación docente'},
+  {col:'R',label:'Formación / Capacitación'},
+  {col:'S',label:'Salida deportiva/recreativa/cultural'},
+  {col:'T',label:'CI — Acto institucional'},
+  {col:'U',label:'CI — Gobierno escolar'},
+  {col:'V',label:'CI / Acompañamiento en EE'},
+  {col:'W',label:'Evento académico externo'},
+  {col:'X',label:'Gestión Escolar (siempre Sí)'},
+];
+
+// ===================== ESTADO =====================
+let docenteActual = null;
+let actividadesSeleccionadas = new Set();
+let registros = JSON.parse(localStorage.getItem('ptafi_registros')||'[]');
+let listas = JSON.parse(localStorage.getItem('ptafi_listas')||'[]');
+let listaActiva = null; // lista en edición
+let firmaCanvas = null, firmaCtx = null, dibujando = false;
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded',()=>{
+  const hoy = new Date().toLocaleDateString('es-CO',{timeZone:'America/Bogota',day:'2-digit',month:'2-digit',year:'numeric'});
+  document.getElementById('fechaHoy').textContent = hoy;
+  const hoyISO = new Date().toLocaleDateString('sv-SE',{timeZone:'America/Bogota'});
+  document.getElementById('inputFecha').value = hoyISO;
+  actualizarSemana(hoyISO);
+  document.getElementById('inputFecha').addEventListener('change',e=>actualizarSemana(e.target.value));
+  renderActividades();
+  renderRegistros();
+  renderListas();
+  updateStats();
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#searchWrap')) document.getElementById('docenteList').style.display='none';
+  });
+});
+
+// ===================== SEMANA =====================
+function getSemanaLabel(d){
+  if(!d) return '—';
+  const dt=new Date(d+'T12:00:00'), day=dt.getDay();
+  const lun=new Date(dt); lun.setDate(dt.getDate()-(day===0?6:day-1));
+  const vie=new Date(lun); vie.setDate(lun.getDate()+4);
+  const f=x=>x.toLocaleDateString('es-CO',{day:'2-digit',month:'short'});
+  return `${f(lun)} — ${f(vie)}`;
+}
+function getWeekKey(d){
+  const dt=new Date(d+'T12:00:00'), day=dt.getDay();
+  const lun=new Date(dt); lun.setDate(dt.getDate()-(day===0?6:day-1));
+  return lun.toISOString().slice(0,10);
+}
+function actualizarSemana(d){ document.getElementById('semanaLabel').innerHTML=`Semana: <span>${getSemanaLabel(d)}</span>`; }
+
+// ===================== DOCENTES =====================
+function filterDocentes(){
+  const q=document.getElementById('searchDocente').value.trim().toLowerCase();
+  const list=document.getElementById('docenteList');
+  if(!q){list.style.display='none';return;}
+  const f=DOCENTES.filter(d=>d.nombre.toLowerCase().includes(q)||d.cedula.includes(q)).slice(0,8);
+  if(!f.length){list.style.display='none';return;}
+  list.innerHTML=f.map(d=>`<div class="docente-item" onclick="selectDocente('${d.cedula}')"><div>${d.nombre}</div><div class="cedula">${d.cedula} · ${d.cargo} · ${d.clave}</div></div>`).join('');
+  list.style.display='block';
+}
+function selectDocente(ced){
+  docenteActual=DOCENTES.find(d=>d.cedula===ced); if(!docenteActual) return;
+  document.getElementById('selNombre').textContent=docenteActual.nombre;
+  document.getElementById('selMeta').textContent=`${docenteActual.cedula} · ${docenteActual.cargo} · Grado ${docenteActual.grado} · ${docenteActual.clave}`;
+  document.getElementById('docenteSelected').classList.add('show');
+  document.getElementById('searchWrap').style.display='none';
+  document.getElementById('docenteList').style.display='none';
+  document.getElementById('searchDocente').value='';
+}
+function clearDocente(){
+  docenteActual=null;
+  document.getElementById('docenteSelected').classList.remove('show');
+  document.getElementById('searchWrap').style.display='block';
+}
+
+// ===================== ACTIVIDADES =====================
+function renderActividades(){
+  document.getElementById('actGrid').innerHTML=ACTIVIDADES.map(a=>`
+    <div class="act-item" id="act-${a.col}" onclick="toggleAct('${a.col}')">
+      <span class="col-badge">${a.col}</span><span>${a.label}</span>
+    </div>`).join('');
+}
+function toggleAct(col){
+  actividadesSeleccionadas.has(col)?actividadesSeleccionadas.delete(col):actividadesSeleccionadas.add(col);
+  document.getElementById(`act-${col}`).classList.toggle('selected');
+}
+
+// ===================== GUARDAR REGISTRO =====================
+function guardarRegistro(){
+  const fecha=document.getElementById('inputFecha').value;
+  const obs=document.getElementById('inputObs').value.trim();
+  if(!fecha){showToast('Selecciona una fecha',true);return;}
+  if(!docenteActual){showToast('Selecciona un docente',true);return;}
+  if(!actividadesSeleccionadas.size){showToast('Selecciona al menos una actividad',true);return;}
+  registros.push({id:Date.now(),fecha,semanaKey:getWeekKey(fecha),docente:{...docenteActual},columnas:[...actividadesSeleccionadas].sort(),observaciones:obs});
+  guardarLocal();
+  showToast('✓ Registro guardado');
+  actividadesSeleccionadas.clear();
+  document.querySelectorAll('.act-item.selected').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('inputObs').value='';
+  clearDocente();
+  updateStats();
+}
+function guardarLocal(){
+  localStorage.setItem('ptafi_registros',JSON.stringify(registros));
+  localStorage.setItem('ptafi_listas',JSON.stringify(listas));
+}
+
+// ===================== HISTORIAL =====================
+function renderRegistros(){
+  const desde=document.getElementById('filtroDesde').value;
+  const hasta=document.getElementById('filtroHasta').value;
+  let f=[...registros].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if(desde) f=f.filter(r=>r.fecha>=desde);
+  if(hasta) f=f.filter(r=>r.fecha<=hasta);
+  const cont=document.getElementById('registrosList');
+  if(!f.length){cont.innerHTML=`<div class="empty"><div class="empty-icon">📭</div><p>No hay registros.</p></div>`;return;}
+  cont.innerHTML=f.map(r=>`
+    <div class="registro-item">
+      <div class="reg-fecha">${r.fecha} · Semana ${r.semanaKey}</div>
+      <div class="reg-docente">${r.docente.nombre}</div>
+      <div class="reg-actividades">${r.columnas.map(c=>`<span class="reg-tag">${c}</span>`).join('')}</div>
+      ${r.observaciones?`<div class="reg-obs">${r.observaciones}</div>`:''}
+      <div class="reg-actions"><button class="btn btn-danger" onclick="eliminarRegistro(${r.id})">🗑 Eliminar</button></div>
+    </div>`).join('');
+}
+function eliminarRegistro(id){
+  if(!confirm('¿Eliminar este registro?')) return;
+  registros=registros.filter(r=>r.id!==id); guardarLocal(); renderRegistros(); updateStats();
+  showToast('Registro eliminado');
+}
+function confirmarBorrar(){
+  if(!confirm('¿Borrar TODOS los registros?')) return;
+  registros=[]; guardarLocal(); renderRegistros(); updateStats();
+}
+
+// ===================== STATS =====================
+function updateStats(){
+  document.getElementById('statTotal').textContent=registros.length;
+  document.getElementById('statDocentes').textContent=new Set(registros.map(r=>r.docente.cedula)).size;
+  renderExportListaSelect();
+}
+
+// ===================== LISTAS DE ASISTENCIA =====================
+function renderListas(){
+  const cont=document.getElementById('listasContainer');
+  if(!listas.length){cont.innerHTML=`<div class="empty" style="padding:24px 0;"><div class="empty-icon">📋</div><p>Aún no hay listas creadas.</p></div>`;return;}
+  cont.innerHTML=[...listas].reverse().map(l=>`
+    <div class="lista-item">
+      <div class="lista-title">${l.tema||'Sin tema'}</div>
+      <div class="lista-meta">${l.fecha} · ${l.horaInicio} – ${l.horaFin}</div>
+      <div class="lista-count">${l.asistentes.length} asistente${l.asistentes.length!==1?'s':''}</div>
+      <div class="reg-actions" style="margin-top:10px;">
+        <button class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" onclick="verLista(${l.id})">👁 Ver / Agregar</button>
+        <button class="btn btn-danger" style="font-size:12px;padding:6px 12px;" onclick="eliminarLista(${l.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function abrirNuevaLista(){
+  const hoyISO=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Bogota'});
+  const ahora=new Date().toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit',hour12:false});
+  document.getElementById('modalTitulo').textContent='Nueva lista de asistencia';
+  document.getElementById('modalBody').innerHTML=`
+    <div class="form-group"><label>Tema / Actividad</label>
+      <input type="text" id="ml_tema" value="Acompañamientos - Gestión escolar - Centros de Interés - Recuperación de aprendizajes">
+    </div>
+    <div class="form-row">
+      <div><label>Fecha</label><input type="date" id="ml_fecha" value="${hoyISO}"></div>
+      <div><label>Semana (Nro.)</label><input type="text" id="ml_semana" placeholder="Ej: 32"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Hora inicio</label><input type="time" id="ml_hi" value="${ahora}"></div>
+      <div><label>Hora fin</label><input type="time" id="ml_hf"></div>
+    </div>
+    <button class="btn btn-primary" onclick="crearLista()" style="margin-top:8px;">Crear lista</button>
+  `;
+  document.getElementById('modalLista').classList.add('open');
+}
+
+function crearLista(){
+  const tema=document.getElementById('ml_tema').value.trim();
+  const fecha=document.getElementById('ml_fecha').value;
+  const semana=document.getElementById('ml_semana').value.trim();
+  const hi=document.getElementById('ml_hi').value;
+  const hf=document.getElementById('ml_hf').value;
+  if(!fecha||!hi){showToast('Completa fecha y hora de inicio',true);return;}
+  const lista={id:Date.now(),tema,fecha,semana,horaInicio:hi,horaFin:hf||'—',asistentes:[]};
+  listas.push(lista);
+  guardarLocal();
+  renderListas();
+  cerrarModal();
+  showToast('✓ Lista creada');
+  verLista(lista.id);
+}
+
+function verLista(id){
+  listaActiva=listas.find(l=>l.id===id);
+  if(!listaActiva) return;
+  renderModalVerLista();
+  document.getElementById('modalVerLista').classList.add('open');
+}
+
+function renderModalVerLista(){
+  const l=listaActiva;
+  const body=document.getElementById('modalVerBody');
+  body.innerHTML=`
+    <div style="background:#f9f9f9;border-radius:8px;padding:12px;margin-bottom:14px;color:#333;font-size:12px;">
+      <strong>Dependencia:</strong> ${IE}<br>
+      <strong>Tutor PTAFI 3.0:</strong> ${TUTOR}<br>
+      <strong>Tema:</strong> ${l.tema}<br>
+      <strong>Fecha:</strong> ${l.fecha} &nbsp;|&nbsp; <strong>Semana:</strong> ${l.semana||'—'}<br>
+      <strong>Hora inicio:</strong> ${l.horaInicio} &nbsp;|&nbsp; <strong>Hora fin:</strong> ${l.horaFin}
+    </div>
+
+    ${l.asistentes.length?`
+    <table class="asis-table" style="margin-bottom:14px;">
+      <thead><tr><th>#</th><th>Participante</th><th>C.C.</th><th>Correo</th><th>Firma</th></tr></thead>
+      <tbody>${l.asistentes.map((a,i)=>`
+        <tr>
+          <td><span class="no-badge">${i+1}</span></td>
+          <td style="font-size:12px;">${a.nombre}</td>
+          <td style="font-family:'Space Mono',monospace;font-size:11px;">${a.cedula}</td>
+          <td style="font-size:11px;color:var(--text2);">${a.correo||'—'}</td>
+          <td>${a.firma?`<img src="${a.firma}" class="firma-thumb">`:'—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`:''}
+
+    <div style="border-top:1px solid var(--border);padding-top:14px;">
+      <div class="card-title" style="margin-bottom:12px;">➕ Agregar asistente</div>
+
+      <div class="form-group">
+        <label>Buscar docente del listado</label>
+        <div class="search-wrap" id="asisSearchWrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="asisSearch" placeholder="Nombre o cédula…" oninput="filterAsisDocentes()" autocomplete="off">
+          <div class="docente-list" id="asisDocenteList" style="display:none"></div>
+        </div>
+      </div>
+
+      <div id="asisFormDocente" class="asis-form-docente">
+        <div class="form-row">
+          <div><label>Nombre completo</label><input type="text" id="af_nombre"></div>
+          <div><label>Dependencia</label><input type="text" id="af_dep" value="Docente"></div>
+        </div>
+        <div class="form-row">
+          <div><label>No. Identificación</label><input type="text" id="af_ced"></div>
+          <div><label>Correo (sin dominio)</label>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <input type="text" id="af_correo" style="flex:1;">
+              <span style="font-size:11px;color:var(--text2);white-space:nowrap;">${DOMINIO_CORREO}</span>
+            </div>
+          </div>
+        </div>
+        <label>Firma (escribe sobre el recuadro)</label>
+        <div class="firma-wrap">
+          <span class="firma-label">FIRMA</span>
+          <canvas id="firmaCanvas" class="firma-canvas" height="90"></canvas>
+          <button class="firma-clear" onclick="limpiarFirma()">Limpiar</button>
+        </div>
+        <button class="btn btn-green" style="margin-top:12px;" onclick="agregarAsistente()">✓ Guardar asistente</button>
+      </div>
+    </div>
+  `;
+
+  // Inicializar canvas firma
+  setTimeout(()=>{
+    firmaCanvas=document.getElementById('firmaCanvas');
+    if(!firmaCanvas) return;
+    firmaCanvas.width=firmaCanvas.offsetWidth||340;
+    firmaCtx=firmaCanvas.getContext('2d');
+    firmaCtx.strokeStyle='#111'; firmaCtx.lineWidth=2; firmaCtx.lineCap='round';
+    firmaCtx.fillStyle='#fff'; firmaCtx.fillRect(0,0,firmaCanvas.width,firmaCanvas.height);
+    // Touch
+    firmaCanvas.addEventListener('touchstart',e=>{e.preventDefault();dibujando=true;const t=e.touches[0];const r=firmaCanvas.getBoundingClientRect();firmaCtx.beginPath();firmaCtx.moveTo(t.clientX-r.left,t.clientY-r.top);},{passive:false});
+    firmaCanvas.addEventListener('touchmove',e=>{e.preventDefault();if(!dibujando)return;const t=e.touches[0];const r=firmaCanvas.getBoundingClientRect();firmaCtx.lineTo(t.clientX-r.left,t.clientY-r.top);firmaCtx.stroke();},{passive:false});
+    firmaCanvas.addEventListener('touchend',()=>dibujando=false);
+    // Mouse
+    firmaCanvas.addEventListener('mousedown',e=>{dibujando=true;const r=firmaCanvas.getBoundingClientRect();firmaCtx.beginPath();firmaCtx.moveTo(e.clientX-r.left,e.clientY-r.top);});
+    firmaCanvas.addEventListener('mousemove',e=>{if(!dibujando)return;const r=firmaCanvas.getBoundingClientRect();firmaCtx.lineTo(e.clientX-r.left,e.clientY-r.top);firmaCtx.stroke();});
+    firmaCanvas.addEventListener('mouseup',()=>dibujando=false);
+    firmaCanvas.addEventListener('mouseleave',()=>dibujando=false);
+  },100);
+
+  // Cerrar dropdown asistencia al click afuera
+  setTimeout(()=>{
+    document.addEventListener('click',e=>{
+      if(!e.target.closest('#asisSearchWrap')) {const d=document.getElementById('asisDocenteList');if(d)d.style.display='none';}
+    });
+  },200);
+}
+
+function filterAsisDocentes(){
+  const q=document.getElementById('asisSearch').value.trim().toLowerCase();
+  const list=document.getElementById('asisDocenteList');
+  if(!q){list.style.display='none';return;}
+  const f=DOCENTES.filter(d=>d.nombre.toLowerCase().includes(q)||d.cedula.includes(q)).slice(0,6);
+  if(!f.length){list.style.display='none';return;}
+  list.innerHTML=f.map(d=>`<div class="docente-item" onclick="precargarAsistente('${d.cedula}')"><div>${d.nombre}</div><div class="cedula">${d.cedula}</div></div>`).join('');
+  list.style.display='block';
+}
+
+function precargarAsistente(ced){
+  const d=DOCENTES.find(x=>x.cedula===ced); if(!d) return;
+  document.getElementById('af_nombre').value=d.nombre;
+  document.getElementById('af_dep').value=d.cargo;
+  document.getElementById('af_ced').value=d.cedula;
+  // Generar sugerencia de correo
+  const partes=d.nombre.toLowerCase().split(' ');
+  document.getElementById('af_correo').value=partes[0]+(partes[2]?'.'+partes[2]:'');
+  document.getElementById('asisDocenteList').style.display='none';
+  document.getElementById('asisSearch').value='';
+  const form=document.getElementById('asisFormDocente');
+  form.classList.add('show');
+  if(firmaCanvas){firmaCtx.fillStyle='#fff';firmaCtx.fillRect(0,0,firmaCanvas.width,firmaCanvas.height);}
+}
+
+function limpiarFirma(){
+  if(!firmaCanvas) return;
+  firmaCtx.fillStyle='#fff'; firmaCtx.fillRect(0,0,firmaCanvas.width,firmaCanvas.height);
+}
+
+function agregarAsistente(){
+  const nombre=document.getElementById('af_nombre').value.trim();
+  const cedula=document.getElementById('af_ced').value.trim();
+  const dep=document.getElementById('af_dep').value.trim();
+  const correo=document.getElementById('af_correo').value.trim();
+  if(!nombre||!cedula){showToast('Nombre y cédula son obligatorios',true);return;}
+  // Capturar firma
+  let firmaData='';
+  if(firmaCanvas){
+    const px=firmaCtx.getImageData(0,0,firmaCanvas.width,firmaCanvas.height).data;
+    const tieneFirma=Array.from(px).some((v,i)=>i%4!==3&&v<240);
+    if(tieneFirma) firmaData=firmaCanvas.toDataURL('image/png');
+  }
+  listaActiva.asistentes.push({nombre,cedula,dependencia:dep,correo:correo?correo+DOMINIO_CORREO:'',firma:firmaData});
+  guardarLocal();
+  showToast('✓ Asistente guardado');
+  renderModalVerLista();
+}
+
+function eliminarLista(id){
+  if(!confirm('¿Eliminar esta lista de asistencia?')) return;
+  listas=listas.filter(l=>l.id!==id); guardarLocal(); renderListas();
+  showToast('Lista eliminada');
+}
+
+// ===================== IMPRIMIR LISTA =====================
+function renderExportListaSelect(){
+  const sel=document.getElementById('exportListaSelect');
+  if(!sel) return;
+  if(!listas.length){sel.innerHTML='<p style="font-size:12px;color:var(--text2);">No hay listas guardadas aún.</p>';return;}
+  sel.innerHTML=`<select id="selListaImprimir" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:\'DM Sans\',sans-serif;font-size:14px;padding:10px 14px;">
+    ${listas.map(l=>`<option value="${l.id}">${l.fecha} · ${l.tema||'Sin tema'} (${l.asistentes.length})</option>`).join('')}
+  </select>`;
+}
+
+function imprimirLista(){
+  const sel=document.getElementById('selListaImprimir');
+  if(!sel){showToast('No hay listas para imprimir',true);return;}
+  const lista=listas.find(l=>l.id===parseInt(sel.value));
+  if(!lista){showToast('Lista no encontrada',true);return;}
+
+  const filas=lista.asistentes.map((a,i)=>`
+    <tr>
+      <td style="text-align:center;width:40px;">${i+1}</td>
+      <td>${a.nombre}</td>
+      <td>${a.dependencia||'Docente'}</td>
+      <td style="font-family:monospace;">${a.cedula}</td>
+      <td>${a.correo||''}</td>
+      <td style="text-align:center;">${a.firma?`<img src="${a.firma}" style="max-height:32px;max-width:100px;">`:'&nbsp;'.repeat(20)}</td>
+    </tr>`).join('');
+
+  // Filas vacías hasta 17
+  const vacias=Math.max(0,17-lista.asistentes.length);
+  const filasVacias=Array.from({length:vacias},(_,i)=>`
+    <tr style="height:38px;">
+      <td style="text-align:center;">${lista.asistentes.length+i+1}</td>
+      <td></td><td>@josemariabernal.edu.co</td><td></td><td></td><td></td>
+    </tr>`).join('');
+
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Control de Asistencia PTAFI</title>
+  <style>
+    body{font-family:Arial,sans-serif;font-size:12px;margin:20px;}
+    table{width:100%;border-collapse:collapse;}
+    td,th{border:1px solid #000;padding:5px 7px;}
+    th{background:#e0e0e0;font-weight:bold;text-align:center;}
+    .header-top{display:flex;align-items:stretch;border:2px solid #000;margin-bottom:2px;}
+    .cell-edu{padding:10px 14px;border-right:2px solid #000;font-weight:bold;font-size:13px;display:flex;align-items:center;}
+    .cell-title{flex:1;text-align:center;font-size:15px;font-weight:bold;padding:10px;display:flex;align-items:center;justify-content:center;}
+    .cell-code{font-size:10px;line-height:1.6;padding:6px 10px;border-left:2px solid #000;white-space:nowrap;}
+    .cell-num{font-size:11px;padding:4px 10px;border-left:2px solid #000;}
+    .meta{border:1px solid #aaa;padding:8px 12px;margin-bottom:8px;line-height:2;font-size:12px;}
+    @media print{body{margin:0;} button{display:none;}}
+  </style></head><body>
+  <div class="header-top">
+    <div class="cell-edu">🏛 Educación</div>
+    <div class="cell-title">CONTROL DE ASISTENCIA</div>
+    <div class="cell-code">Código: TH-FT-17<br>Versión: 05<br>Rige a partir de su publicación en el SIG</div>
+    <div class="cell-num">E4 MII<br><strong>${lista.semana||'__'}</strong></div>
+  </div>
+  <div class="meta">
+    <strong>Dependencia:</strong> ${IE}<br>
+    <strong>Nombre del docente de acompañamiento formativo, Tutor PTAFI 3.0:</strong> ${TUTOR}<br>
+    <strong>Tema:</strong> ${lista.tema}<br>
+    <strong>Hora de inicio:</strong> ${lista.horaInicio} &nbsp;&nbsp;&nbsp; <strong>Hora de fin:</strong> ${lista.horaFin}<br>
+    <strong>Fecha:</strong> ${lista.fecha}
+  </div>
+  <table>
+    <thead><tr><th>No.</th><th>Participante</th><th>Dependencia</th><th>No. Identificación</th><th>Correo electrónico</th><th>Firma</th></tr></thead>
+    <tbody>${filas}${filasVacias}</tbody>
+  </table>
+  <br>
+  <button onclick="window.print()" style="padding:10px 24px;background:#1a1a2e;color:white;border:none;border-radius:6px;font-size:14px;cursor:pointer;">🖨 Imprimir</button>
+  </body></html>`;
+
+  const w=window.open('','_blank');
+  w.document.write(html);
+  w.document.close();
+}
+
+// ===================== EXPORTAR =====================
+function exportarTXT(){
+  const desde=document.getElementById('expDesde').value;
+  const hasta=document.getElementById('expHasta').value;
+  let f=[...registros].sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(desde) f=f.filter(r=>r.fecha>=desde);
+  if(hasta) f=f.filter(r=>r.fecha<=hasta);
+  if(!f.length){showToast('No hay registros en ese rango',true);return;}
+  const lines=f.map(r=>{
+    const act=r.columnas.map(c=>{const a=ACTIVIDADES.find(x=>x.col===c);return a?`${c}(${a.label})`:c;}).join(', ');
+    return `${r.fecha} | ${r.docente.nombre} | ${r.observaciones||'—'} | ${act}`;
+  });
+  descargar('=== REGISTRO DIARIO PTAFI MII 2026 ===\n'+lines.join('\n'),`Registro_Diario_${desde||'inicio'}_${hasta||'hoy'}.txt`,'text/plain');
+  showToast('TXT descargado');
+}
+
+function exportarAnexo1CSV(){
+  const desde=document.getElementById('anexoDesde').value;
+  const hasta=document.getElementById('anexoHasta').value;
+  let f=[...registros];
+  if(desde) f=f.filter(r=>r.fecha>=desde);
+  if(hasta) f=f.filter(r=>r.fecha<=hasta);
+  if(!f.length){showToast('No hay registros',true);return;}
+  const grupos={};
+  f.forEach(r=>{
+    const k=`${r.docente.cedula}__${r.semanaKey}`;
+    if(!grupos[k]) grupos[k]={docente:r.docente,semanaKey:r.semanaKey,columnas:new Set()};
+    r.columnas.forEach(c=>grupos[k].columnas.add(c));
+  });
+  const COLS=['K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','AA','AB','AC','AD','AE','AF','AG'];
+  const headers=['SEMANA','APELLIDOS Y NOMBRE','CÉDULA','GÉNERO','JORNADA','CARGO','GRADO','NIVEL','DANE_I','DANE_J',...COLS];
+  const rows=Object.values(grupos).sort((a,b)=>a.semanaKey.localeCompare(b.semanaKey)).map(g=>{
+    const d=g.docente;
+    const colVals=COLS.map(c=>['Y','Z','AA','AB','AC','AD','AE','AF','AG'].includes(c)?'No':g.columnas.has(c)?'Sí':'No');
+    return [getSemanaLabel(g.semanaKey),d.nombre,d.cedula,d.genero,d.jornada,d.cargo,d.grado,d.nivel,DANE,DANE,...colVals].map(v=>`"${v}"`).join(',');
+  });
+  descargar([headers.join(','),...rows].join('\n'),`Anexo1_${DANE}_${desde||'inicio'}_${hasta||'hoy'}.csv`,'text/csv');
+  showToast('Anexo 1 CSV descargado');
+}
+
+function exportarJSON(){
+  descargar(JSON.stringify({registros,listas},null,2),`Backup_PTAFI_${new Date().toISOString().slice(0,10)}.json`,'application/json');
+  showToast('Backup descargado');
+}
+function importarJSON(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(data.registros) registros=data.registros;
+      if(data.listas) listas=data.listas;
+      guardarLocal(); renderRegistros(); renderListas(); updateStats();
+      showToast('Datos importados');
+    }catch{showToast('Archivo inválido',true);}
+  };
+  reader.readAsText(file);
+}
+
+// ===================== HELPERS =====================
+function descargar(content,filename,type){
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=filename; a.click();
+  URL.revokeObjectURL(url);
+}
+function showToast(msg,error=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(error?' error':'');
+  setTimeout(()=>t.className='toast',2500);
+}
+function cerrarModal(){ document.getElementById('modalLista').classList.remove('open'); }
+function showSection(name,tabEl,fromNav=false){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(`sec-${name}`).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(tabEl) tabEl.classList.add('active');
+  document.getElementById(`nav-${name}`)?.classList.add('active');
+  if(name==='actividades') renderRegistros();
+  if(name==='exportar'){updateStats();renderExportListaSelect();}
+  if(name==='asistencia') renderListas();
+}
+</script>
+</body>
+</html>
