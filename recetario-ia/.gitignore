@@ -1,0 +1,9 @@
+# rebuilt by build.sh
+out/
+stills/
+voices/.cache/
+music/stems/
+music/score.wav
+music/hits.json
+fonts/*.ttf
+__pycache__/

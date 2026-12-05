@@ -1,0 +1,25 @@
+Cómo crear un recetario con IA — cortometraje animado, estilo Mid-century Cartoon · fuentes y licencias
+
+Imagen       Todo dibujado por procedimiento en código (engine/abuela.js, engine/toon.js, film.js): la abuela, el mostrador,
+             el tarro, la pantalla, la estufa, las tarjetas, el libro y los fondos. No hay imágenes generadas ni fotografías.
+Música       Partitura original compuesta en código (music/score.py), tocada con samples CC0 1.0 (dominio público):
+             Versilian Community Sample Library y VS Chamber Orchestra: Community Edition (Versilian Studios),
+             Karoryfer Samples / sfzinstruments (contrabajo de jazz), FreePats project (freepats.zenvoid.org, bongós).
+             Al ser CC0, no exigen atribución; se nombran como agradecimiento.
+Efectos      Sintetizados en código (mix.py + core/audio/sfx.py de la biblioteca). No hay grabaciones.
+Voz          Voz sintética «es-CO-SalomeNeural» de Microsoft, obtenida con edge-tts (biblioteca de código abierto, LGPL-3.0 y MIT)
+             desde el servicio de lectura en voz alta de Microsoft Edge. El servicio lo regulan los términos de Microsoft:
+             antes de un uso comercial o de una difusión amplia, revisa esos términos o cambia la voz por otra con licencia
+             clara (lines.json → voice) y vuelve a correr build.sh.
+Comprobación faster-whisper (modelo «small», MIT) para verificar que cada frase se oye como está escrita. No forma parte del corto.
+Tipografías  Oleo Script (Soytutype), Alfa Slab One (JM Solé), Jost (indestructible type*) — SIL Open Font License 1.1.
+             No se guardan en git: tools/fonts.sh las descarga de google/fonts (commit fijado) a fonts/.
+Contenido    El asistente de IA es genérico: una pantalla de chat con una chispa de cuatro puntas. No aparece ninguna marca,
+             producto, logotipo ni marca registrada real. La abuela es un personaje original.
+Estilo       Gramática aprendida de la animación limitada de los años 50, de los cortos educativos de esa época y de la
+             ilustración de mediados de siglo. No se reproduce ningún personaje, diseño, rotulación ni música concretos.
+
+EN PANTALLA
+No hay material CC BY, así que el corto no necesita créditos en pantalla.
+
+Quien publique o use este corto es responsable de los materiales que incluye y de cumplir sus licencias y términos.

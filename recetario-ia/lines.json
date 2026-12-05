@@ -1,0 +1,74 @@
+[
+ {
+  "id": "a",
+  "text": "¿Tus recetas viven en papelitos sueltos?",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-4%"
+ },
+ {
+  "id": "b",
+  "text": "Hoy armamos un recetario, con ayuda de la inteligencia artificial.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-4%"
+ },
+ {
+  "id": "c",
+  "text": "Paso uno. Cuéntale qué tienes.",
+  "sub": "Paso 1. Cuéntale qué tienes.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-6%",
+  "asr": "Paso 1. Cuéntale qué tienes."
+ },
+ {
+  "id": "d",
+  "text": "Di los ingredientes, cuántas personas y cuánto tiempo tienes.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-2%"
+ },
+ {
+  "id": "e",
+  "text": "Y el asistente te propone una receta.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-4%"
+ },
+ {
+  "id": "f",
+  "text": "Paso dos. Pídele siempre el mismo formato.",
+  "sub": "Paso 2. Pídele siempre el mismo formato.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-4%",
+  "asr": "Paso 2. Pidele siempre el mismo formato."
+ },
+ {
+  "id": "g",
+  "text": "Título, ingredientes, pasos y tiempo.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-6%"
+ },
+ {
+  "id": "h",
+  "text": "Paso tres. Cocina, prueba y corrige.",
+  "sub": "Paso 3. Cocina, prueba y corrige.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-6%",
+  "asr": "Paso 3. Cocina, prueba y corrige."
+ },
+ {
+  "id": "i",
+  "text": "El asistente propone. Tú pruebas, tú decides.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-8%"
+ },
+ {
+  "id": "j",
+  "text": "Cada receta probada es una página más.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-4%"
+ },
+ {
+  "id": "k",
+  "text": "Tu recetario, hecho en casa.",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-8%"
+ }
+]
